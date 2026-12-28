@@ -20,6 +20,9 @@ def asset(path):
     return quote(path, safe='/')
 
 for p in PROJECTS:
+    if 'cover' in p:
+        p['images'] = [p['cover']]
+        continue
     source = ROOT / p['folder']
     files = list(source.glob('*.jpg')) if source.is_dir() else [source]
     files.sort(key=lambda f: int(re.search(r'_(\d+)\.jpg$', f.name)[1]) if re.search(r'_(\d+)\.jpg$', f.name) else 0)
@@ -74,6 +77,9 @@ def card(p, n):
     return f'''<a class="project-card" href="{p['group']}.html#{p['id']}"><div class="card-image"><img src="{p['images'][0]}" alt="" loading="lazy" width="1024" height="576"><span class="card-arrow" aria-hidden="true">↗</span></div><div class="card-info"><p class="eyebrow">{e(p['label'])}</p><h3>{e(p['title'])}</h3><p>{e(p['short'])}</p><span class="project-number" aria-hidden="true">0{n}</span></div></a>'''
 
 def gallery(p):
+    if 'actions' in p:
+        links = ''.join(f'<a class="pill-link" href="{e(url)}">{e(label)} ↗</a>' for label, url in p['actions'])
+        return f'<div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.5rem">{links}</div>'
     items = ''.join(f'''<figure><button type="button" class="image-button" data-gallery="{p['id']}" data-index="{i}" data-title="{e(p['artifact'])} — page {i+1}" aria-label="Enlarge {e(p['artifact'])}, page {i+1}"><img src="{url}" alt="{e(p['artifact'])}, original page {i+1}. See the project overview for a text summary." loading="lazy"></button><figcaption>Page {i+1:02} <a href="{url}">Open original ↗<span class="sr-only">, {e(p['artifact'])} page {i+1}</span></a></figcaption></figure>''' for i, url in enumerate(p['images']))
     return f'''<details class="project-gallery"><summary>Explore the original {e(p['artifact'].lower())} <span class="gallery-count">{len(p['images'])} {"page" if len(p['images']) == 1 else "pages"}</span><span class="plus" aria-hidden="true">+</span></summary><p class="gallery-note">Original project pages, in reading order. Select an image to enlarge it. Text within these original images is not a full accessible transcript; the overview above provides a text summary.</p><div class="gallery-grid">{items}</div></details>'''
 
@@ -83,7 +89,7 @@ def study(p, n):
     return f'''<article class="study" id="{p['id']}"><div class="study-heading"><span class="study-index">{n:02}</span><div><p class="eyebrow">{e(p['label'])}</p><h2>{e(p['title'])}</h2></div></div><div class="study-content"><div class="study-cover"><img src="{p['images'][0]}" alt="Cover of {e(p['artifact'])}" loading="lazy"></div><div class="study-overview">{question}<p>{e(p['description'])}</p>{facts}</div></div>{gallery(p)}</article>'''
 
 expertise = ''.join(f'''<a class="expertise-card" href="{key}.html"><span class="eyebrow">{v[0]} / A way of thinking</span><h3>{e(v[1])}</h3><p>{e(v[3])}</p><span class="expertise-action">Explore the work <span aria-hidden="true">↗</span></span></a>''' for key, v in GROUPS.items())
-selected = ''.join(card(BY_ID[k], i+1) for i,k in enumerate(['glowrift-pitch','solar-terms','llm-emotions']))
+selected = ''.join(card(BY_ID[k], i+1) for i,k in enumerate(['reverie','nintendo-store','llm-emotions']))
 graphic = ''.join(study(p,i+1) for i,p in enumerate(PROJECTS) if p['group']=='graphic')
 
 home = (ROOT / 'scripts/hero.html').read_text() + f'''
